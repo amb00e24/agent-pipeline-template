@@ -1,0 +1,60 @@
+name: Notify Slack
+
+# Posts to Slack when the agent comments (so you can answer questions), when a pull
+# request is ready for review, and when CI, security or deploy runs fail.
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request:
+    types: [opened, ready_for_review]
+  workflow_run:
+    workflows: [CI, Security, Deploy]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  agent-comment:
+    if: github.event_name == 'issue_comment' && github.event.comment.user.login == 'claude[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post agent comment to Slack
+        env:
+          WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          TITLE: ${{ github.event.issue.title }}
+          URL: ${{ github.event.comment.html_url }}
+        run: |
+          jq -n --arg t "Claude commented on: $TITLE" --arg u "$URL" \
+            '{text: ($t + "\n" + $u + "\nReply on GitHub to answer.")}' \
+            | curl -sS -X POST -H 'Content-type: application/json' --data @- "$WEBHOOK"
+
+  pr-ready:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post PR to Slack
+        env:
+          WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          TITLE: ${{ github.event.pull_request.title }}
+          URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          jq -n --arg t "PR ready for review: $TITLE" --arg u "$URL" \
+            '{text: ($t + "\n" + $u)}' \
+            | curl -sS -X POST -H 'Content-type: application/json' --data @- "$WEBHOOK"
+
+  run-failed:
+    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post failure to Slack
+        env:
+          WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+          NAME: ${{ github.event.workflow_run.name }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          jq -n --arg n "$NAME" --arg b "$BRANCH" --arg u "$URL" \
+            '{text: ($n + " failed on " + $b + "\n" + $u)}' \
+            | curl -sS -X POST -H 'Content-type: application/json' --data @- "$WEBHOOK"

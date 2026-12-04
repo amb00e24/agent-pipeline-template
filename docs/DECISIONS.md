@@ -26,7 +26,8 @@ Last updated: 2026-12-04
 | Branching: trunk-based. Short-lived `feat/*`, `fix/*` branches off `main`, squash merge, `main` always deployable | Proposed | 2026-12-04 |
 | Pull request required for every change to `main`; branch protection on | Proposed | 2026-12-04 |
 | Agents work in isolated git worktrees (Superpowers default) | Decided | 2026-12-04 |
-| Guardrails for agents live in `CLAUDE.md` in the repo | Proposed | 2026-12-04 |
+| Guardrails for agents live in `CLAUDE.md` in the repo | Decided | 2026-12-04 |
+| Only the repo owner can trigger the agent (`@claude` comment or `claude` label) | Proposed | 2026-12-04 |
 
 ## 3. Agent and workflow decisions
 
@@ -43,8 +44,8 @@ Last updated: 2026-12-04
 | Decision | Status | Date |
 |---|---|---|
 | Slack is the channel for agent questions and notifications. Workspace: `amb00e.slack.com` | Decided | 2026-12-04 |
-| Slack app is set up by Andrew from a manifest supplied in this repo (bot token and signing secret stored as GitHub secrets) | Proposed | 2026-12-04 |
-| Questions from agents can also be answered in GitHub issue and PR comments (GitHub mobile) | Proposed | 2026-12-04 |
+| Slack is one-way notifications through an incoming webhook (secret `SLACK_WEBHOOK_URL`), set up by Andrew from `docs/slack-app-manifest.yml`. Simpler and free; no bot token needed | Proposed | 2026-12-04 |
+| Agents ask questions as GitHub issue/PR comments; Slack pings Andrew with a link, and he replies on GitHub (web or mobile) | Proposed | 2026-12-04 |
 
 ## 5. Deployment and hosting decisions
 
@@ -85,10 +86,10 @@ Last updated: 2026-12-04
 
 ## 10. Open questions
 
-- Is the Claude GitHub app installed on `amb00e24` so agents can push? (Currently pushes from this session are refused.)
 - Should mutation testing be in the first version of the gates?
 - Which real app proves the pipeline first (Work Buffer, resolutions buddy app, or another)?
 
 ## History
 
 - 2026-12-04: Initial log created from the planning conversation.
+- 2026-12-04: Slack changed from bot token to incoming webhook; added CLAUDE.md, CI, security, deploy, agent and Slack workflows.

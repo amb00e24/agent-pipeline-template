@@ -1,0 +1,16 @@
+display_information:
+  name: Agent Pipeline
+  description: Notifications from the agentic delivery pipeline
+  background_color: "#1a2233"
+features:
+  bot_user:
+    display_name: Agent Pipeline
+    always_online: false
+oauth_config:
+  scopes:
+    bot:
+      - incoming-webhook
+settings:
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false

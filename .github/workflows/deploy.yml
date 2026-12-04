@@ -1,0 +1,64 @@
+name: Deploy
+
+# Pull requests get an automatic preview on Cloudflare Pages.
+# Production deploys run on main but wait for approval: the "production" environment
+# must have Andrew set as a required reviewer (see docs/SETUP.md).
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  preview:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    environment: preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+        if: hashFiles('package.json') != ''
+      - name: Build
+        if: hashFiles('package.json') != ''
+        run: |
+          npm ci
+          npm run build --if-present
+      - name: Deploy preview to Cloudflare Pages
+        if: hashFiles('package.json') != '' && vars.CLOUDFLARE_PAGES_PROJECT != ''
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy ${{ vars.CLOUDFLARE_PAGES_OUTPUT_DIR || 'dist' }} --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }} --branch=${{ github.head_ref }}
+
+  production:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    # Required reviewer on this environment is what makes production wait for approval.
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+        if: hashFiles('package.json') != ''
+      - name: Build
+        if: hashFiles('package.json') != ''
+        run: |
+          npm ci
+          npm run build --if-present
+      - name: Deploy to Cloudflare Pages (production)
+        if: hashFiles('package.json') != '' && vars.CLOUDFLARE_PAGES_PROJECT != ''
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy ${{ vars.CLOUDFLARE_PAGES_OUTPUT_DIR || 'dist' }} --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }} --branch=main
