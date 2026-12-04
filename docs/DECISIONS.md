@@ -94,5 +94,5 @@ Last updated: 2026-12-04
 ## History
 
 - 2026-12-04: Initial log created from the planning conversation.
-- 2026-12-04: First CI runs: CodeQL failed (no JS/TS source), Semgrep failed (mutable action tags, Dependabot cooldown), Slack notify failed (no webhook yet). Fixed the first and last; SHA pinning pending.
+- 2026-12-04: First CI runs: CodeQL failed (no JS/TS source), Semgrep failed (mutable action tags, Dependabot cooldown), Slack notify failed (no webhook yet). Fixed the first and last; SHA pinning applied in the same PR to fix Semgrep.
 - 2026-12-04: Slack changed from bot token to incoming webhook; added CLAUDE.md, CI, security, deploy, agent and Slack workflows.
