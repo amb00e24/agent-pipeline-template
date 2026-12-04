@@ -68,6 +68,8 @@ Last updated: 2026-12-04
 | Decision | Status | Date |
 |---|---|---|
 | Required checks on every PR: CodeQL, Dependabot updates, Gitleaks secret scan, Semgrep, Trivy, `npm audit` | Proposed | 2026-12-04 |
+| Third-party GitHub Actions pinned to full commit SHAs (Semgrep rule `github-actions-mutable-action-tag` enforces it); Dependabot cooldown of 7 days before bumping | Proposed | 2026-12-04 |
+| CodeQL runs only once a project has JS/TS source; Slack notify skips quietly when the webhook secret is unset | Decided | 2026-12-04 |
 | Secrets live only in GitHub and Cloudflare secret stores, never in the repo | Proposed | 2026-12-04 |
 | Agents cannot merge to `main` or deploy to production without approval | Decided | 2026-12-04 |
 
@@ -92,4 +94,5 @@ Last updated: 2026-12-04
 ## History
 
 - 2026-12-04: Initial log created from the planning conversation.
+- 2026-12-04: First CI runs: CodeQL failed (no JS/TS source), Semgrep failed (mutable action tags, Dependabot cooldown), Slack notify failed (no webhook yet). Fixed the first and last; SHA pinning pending.
 - 2026-12-04: Slack changed from bot token to incoming webhook; added CLAUDE.md, CI, security, deploy, agent and Slack workflows.
