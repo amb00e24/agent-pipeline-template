@@ -32,7 +32,7 @@ jobs:
           npm run build --if-present
       - name: Deploy preview to Cloudflare Pages
         if: hashFiles('package.json') != '' && vars.CLOUDFLARE_PAGES_PROJECT != ''
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -57,7 +57,7 @@ jobs:
           npm run build --if-present
       - name: Deploy to Cloudflare Pages (production)
         if: hashFiles('package.json') != '' && vars.CLOUDFLARE_PAGES_PROJECT != ''
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
